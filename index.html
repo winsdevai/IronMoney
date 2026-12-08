@@ -60,6 +60,26 @@ a{color:var(--sage);text-decoration:none}
 .copy-btn:hover{border-color:var(--sage);color:var(--sage-dark);background:rgba(76,141,110,.06)}
 .copy-btn svg{width:14px;height:14px}
 .donate-foot{text-align:center;margin-top:14px;font-size:12px;color:var(--text-faint);line-height:1.5}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cal-title{font-weight:650;font-size:16.5px;letter-spacing:-.2px;text-transform:capitalize}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-weekdays{margin-bottom:6px}
+.cal-weekdays span{text-align:center;font-size:11px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:.3px;padding:4px 0}
+.cal-day{min-height:74px;border:1px solid var(--border);border-radius:8px;padding:5px 6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:border-color .15s,background .15s;position:relative}
+.cal-day:hover{border-color:var(--sage);background:var(--sage-bg)}
+.cal-day.out{opacity:.38}
+.cal-day.today{border-color:var(--sage);background:var(--sage-bg)}
+.cal-day .dnum{font-size:12.5px;font-weight:600;color:var(--text-soft);text-align:right}
+.cal-day.today .dnum{color:var(--sage-dark)}
+.cal-chip{font-size:10.5px;font-weight:600;background:var(--sage);color:#fff;border-radius:4px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.cal-chip.more{background:var(--bg-soft);color:var(--text-faint);text-align:center}
+.cal-event-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.cal-event-row:last-child{border-bottom:none}
+.cal-ev-date{width:54px;flex-shrink:0;text-align:center;background:var(--bg-soft);border-radius:8px;padding:5px 0}
+.cal-ev-date .d{font-size:17px;font-weight:700;line-height:1;color:var(--sage-dark)}
+.cal-ev-date .m{font-size:10px;text-transform:uppercase;color:var(--text-faint);margin-top:2px}
+.cal-ev-title{font-weight:600;font-size:13.5px;flex:1;word-break:break-word}
+@media(max-width:560px){.cal-day{min-height:56px;padding:3px 4px}.cal-chip{display:none}.cal-day.has-ev::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--sage)}}
 .nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}
 .nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radius-sm);color:var(--text-soft);font-weight:500;font-size:14.5px;transition:background .15s,color .15s;text-align:left;width:100%}
 .nav-item:hover{background:var(--bg-soft);color:var(--text)}
@@ -238,6 +258,7 @@ canvas#barChart{width:100%;height:240px;display:block}
       <button class="nav-item" data-section="transacciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 10l5-5 5 5"/><path d="M7 14l5 5 5-5"/><line x1="12" y1="5" x2="12" y2="19"/></svg>Transacciones</button>
       <button class="nav-item" data-section="deudas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Deudas</button>
       <button class="nav-item" data-section="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Metas</button>
+      <button class="nav-item" data-section="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</button>
       <button class="nav-item" data-section="monedas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 00-3-2c-1.7 0-3 1-3 2.5S10.3 12 12 12s3 .8 3 2.5-1.3 2.5-3 2.5a3 3 0 01-3-2"/><path d="M12 6v1.5M12 16.5V18"/></svg>Monedas</button>
       <div class="nav-spacer"></div>
       <div class="nav-foot">Datos guardados localmente en tu navegador.</div>
@@ -333,6 +354,30 @@ canvas#barChart{width:100%;height:240px;display:block}
       <div id="goalList"></div>
     </section>
 
+    <!-- CALENDARIO -->
+    <section class="section" id="sec-calendario">
+      <div class="topbar">
+        <div><h1 class="page-title">Calendario</h1><div class="page-sub" id="calSub">Tus eventos y recordatorios</div></div>
+        <div class="topbar-actions"><button class="btn btn-primary btn-sm" onclick="openEventModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nuevo evento</button></div>
+      </div>
+      <div class="card">
+        <div class="cal-head">
+          <button class="btn btn-ghost btn-sm" onclick="calMove(-1)" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <div class="cal-title" id="calTitle"></div>
+          <button class="btn btn-ghost btn-sm" onclick="calMove(1)" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button class="btn btn-sm" onclick="calToday()">Hoy</button>
+        </div>
+        <div class="cal-grid cal-weekdays">
+          <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-title">Próximos eventos <span class="pill" id="calUpcomingCount"></span></div>
+        <div id="calUpcoming"></div>
+      </div>
+    </section>
+
     <!-- MONEDAS -->
     <section class="section" id="sec-monedas">
       <div class="topbar">
@@ -356,6 +401,7 @@ canvas#barChart{width:100%;height:240px;display:block}
   <button class="bn-item" data-section="transacciones" onclick="go('transacciones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 10l5-5 5 5"/><path d="M7 14l5 5 5-5"/></svg>Mov.</button>
   <button class="bn-item" data-section="deudas" onclick="go('deudas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Deudas</button>
   <button class="bn-item" data-section="metas" onclick="go('metas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg>Metas</button>
+  <button class="bn-item" data-section="calendario" onclick="go('calendario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Agenda</button>
   <button class="bn-item" data-section="monedas" onclick="go('monedas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 00-3-2c-1.7 0-3 1-3 2.5S10.3 12 12 12s3 .8 3 2.5-1.3 2.5-3 2.5a3 3 0 01-3-2"/></svg>Divisas</button>
 </nav>
 
@@ -372,7 +418,7 @@ const BCV_API="https://dolar-venezuela-three.vercel.app/api/rates";
 let state={
   currencies:[{code:"USD",name:"Dólar estadounidense",rate:1,symbol:"$"},{code:"EUR",name:"Euro",rate:1.09,symbol:"€"},{code:"MXN",name:"Peso mexicano",rate:0.058,symbol:"$"},{code:"COP",name:"Peso colombiano",rate:0.00025,symbol:"$"}],
   venezuelaRates:{mode:"auto",slot6am:null,slot9pm:null,lastError:null},
-  wallets:[],transfers:[],transactions:[],debts:[],goals:[]
+  wallets:[],transfers:[],transactions:[],debts:[],goals:[],events:[]
 };
 let bcvTimer=null;
 let opTab="abono", opEditId=null;
@@ -402,6 +448,7 @@ function load(){
     if(!state.venezuelaRates)state.venezuelaRates={mode:"auto",slot6am:null,slot9pm:null,lastError:null};
     if(!state.wallets)state.wallets=[];
     if(!state.transfers)state.transfers=[];
+    if(!state.events)state.events=[];
     if(!state.currencies.find(c=>c.code===BASE_CURRENCY))state.currencies.unshift({code:"USD",name:"Dólar estadounidense",rate:1,symbol:"$"});
   }catch(e){}
   syncVESCurrency();
@@ -491,6 +538,7 @@ function renderSection(s){
   else if(s==="transacciones")renderTransactions();
   else if(s==="deudas")renderDebts();
   else if(s==="metas")renderGoals();
+  else if(s==="calendario")renderCalendar();
   else if(s==="monederos")renderWallets();
   else if(s==="monedas")renderCurrencies();
 }
@@ -919,6 +967,86 @@ function saveGoalPay(goalId){
   if(saved+amount>=g.target)toast(`¡Meta completada! 🎉 (salió de ${w.name})`,"ok");else toast(`Abono registrado (salió de ${w.name})`,"ok");
 }
 
+/* CALENDARIO */
+let calCursor=(()=>{const d=new Date();d.setDate(1);return d;})();
+let calOpenDay=null;
+const CAL_MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function evDateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function parseEvDate(s){const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function eventsOn(dateKey){return state.events.filter(e=>e.date===dateKey).sort((a,b)=>a.title.localeCompare(b.title));}
+function renderCalendar(){
+  const grid=document.getElementById("calGrid");if(!grid)return;
+  const title=document.getElementById("calTitle"),sub=document.getElementById("calSub");
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  title.textContent=CAL_MONTHS[m]+" "+y;
+  const first=new Date(y,m,1),firstDay=(first.getDay()+6)%7,daysInMonth=new Date(y,m+1,0).getDate();
+  const todayKey=evDateKey(new Date());
+  const cells=[];
+  for(let i=0;i<firstDay;i++){const d=new Date(y,m,i-firstDay+1);cells.push({d,out:true});}
+  for(let i=1;i<=daysInMonth;i++){cells.push({d:new Date(y,m,i),out:false});}
+  while(cells.length%7!==0){const last=cells[cells.length-1].d;const nd=new Date(last);nd.setDate(nd.getDate()+1);cells.push({d:nd,out:true});}
+  grid.innerHTML=cells.map(c=>{
+    const key=evDateKey(c.d),evs=eventsOn(key),isToday=key===todayKey;
+    const chips=evs.slice(0,2).map(e=>`<span class="cal-chip" title="${esc(e.title)}">${esc(e.title)}</span>`).join("");
+    const more=evs.length>2?`<span class="cal-chip more">+${evs.length-2} más</span>`:"";
+    return `<div class="cal-day${c.out?" out":""}${isToday?" today":""}${evs.length?" has-ev":""}" onclick="openDay('${key}')"><span class="dnum">${c.d.getDate()}</span>${chips}${more}</div>`;
+  }).join("");
+  sub.textContent=state.events.length+" evento(s) guardado(s) · toca un día para añadir o ver";
+  renderCalUpcoming();
+}
+function renderCalUpcoming(){
+  const wrap=document.getElementById("calUpcoming");if(!wrap)return;
+  const today=new Date();today.setHours(0,0,0,0);
+  const upcoming=state.events.map(e=>({e,d:parseEvDate(e.date)})).filter(x=>x.d>=today).sort((a,b)=>a.d-b.d||a.e.title.localeCompare(b.e.title)).slice(0,10);
+  document.getElementById("calUpcomingCount").textContent=String(upcoming.length);
+  if(upcoming.length===0){wrap.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><h4>Sin eventos próximos</h4><p>Crea un evento o toca un día del calendario para añadir un recordatorio.</p></div>`;return;}
+  wrap.innerHTML=`<div>${upcoming.map(x=>`<div class="cal-event-row"><div class="cal-ev-date"><div class="d">${x.d.getDate()}</div><div class="m">${CAL_MONTHS[x.d.getMonth()].slice(0,3)}</div></div><div class="cal-ev-title">${esc(x.e.title)}</div><button class="btn btn-danger btn-sm" onclick="delEvent('${x.e.id}')">Borrar</button></div>`).join("")}</div>`;
+}
+function openDay(dateKey){
+  calOpenDay=dateKey;
+  const d=parseEvDate(dateKey);
+  const label=d.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const evs=eventsOn(dateKey);
+  const list=evs.length?evs.map(e=>`<div class="cal-event-row"><div class="cal-ev-title">${esc(e.title)}</div><button class="btn btn-danger btn-sm" onclick="delEvent('${e.id}')">Borrar</button></div>`).join(""):`<div class="empty" style="padding:14px;text-align:center"><p style="margin:0;color:var(--text-faint)">Sin eventos este día. Añade uno abajo.</p></div>`;
+  modal({title:"Eventos del día",sub:label,body:`
+    <div style="margin-bottom:14px">${list}</div>
+    <div class="form-row"><label>Añadir evento</label><input class="input" id="ev_title" placeholder="Nombre del evento…" onkeydown="if(event.key==='Enter')addEventFromDay('${dateKey}')"></div>`,
+    foot:`<button class="btn btn-ghost" onclick="closeModal()">Cerrar</button><button class="btn btn-primary" onclick="addEventFromDay('${dateKey}')">Añadir</button>`});
+  setTimeout(()=>{const el=document.getElementById("ev_title");if(el)el.focus();},50);
+}
+function addEventFromDay(dateKey){
+  const title=(document.getElementById("ev_title").value||"").trim();
+  if(!title){toast("Pon un nombre al evento","err");return;}
+  state.events.push({id:uid(),date:dateKey,title});
+  save();renderCalendar();openDay(dateKey);toast("Evento añadido","ok");
+}
+function openEventModal(){
+  const today=new Date().toISOString().slice(0,10);
+  modal({title:"Nuevo evento",sub:"Añade un recordatorio a tu calendario",body:`
+    <div class="form-row"><label>Nombre del evento</label><input class="input" id="em_title" placeholder="Ej. Pagar renta, Cumpleaños, Vence tarjeta…"></div>
+    <div class="form-row"><label>Fecha</label><input class="input" id="em_date" type="date" value="${today}"></div>`,
+    foot:`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="saveEventModal()">Guardar</button>`});
+  setTimeout(()=>{const el=document.getElementById("em_title");if(el)el.focus();},50);
+}
+function saveEventModal(){
+  const title=(document.getElementById("em_title").value||"").trim(),date=document.getElementById("em_date").value;
+  if(!title){toast("Pon un nombre al evento","err");return;}
+  if(!date){toast("Selecciona la fecha","err");return;}
+  state.events.push({id:uid(),date,title});
+  const p=date.split("-").map(Number);calCursor=new Date(p[0],p[1]-1,1);
+  save();closeModal();renderCalendar();toast("Evento añadido","ok");
+}
+function delEvent(id){
+  if(!confirm("¿Borrar este evento?"))return;
+  state.events=state.events.filter(e=>e.id!==id);
+  save();
+  const day=calOpenDay;
+  if(day&&document.getElementById("modalBack").classList.contains("show")){openDay(day);}else{renderCalendar();}
+  toast("Evento borrado","ok");
+}
+function calMove(delta){calCursor.setMonth(calCursor.getMonth()+delta);renderCalendar();}
+function calToday(){const d=new Date();calCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar();}
+
 /* MONEDAS + CINTA BCV */
 function renderCurrencies(){
   renderBCVStrip();
@@ -1010,7 +1138,7 @@ function exportData(fmt){
 function wipeAllData(){
   if(!confirm("¿Borrar TODOS tus datos?\n\nSe eliminarán: monederos, transacciones, transferencias, deudas y metas.\nEsta acción NO se puede deshacer.\n\n(Se conservan divisas y tasa BCV)"))return;
   if(!confirm("Última confirmación: ¿estás completamente seguro?"))return;
-  state.wallets=[];state.transactions=[];state.transfers=[];state.debts=[];state.goals=[];
+  state.wallets=[];state.transactions=[];state.transfers=[];state.debts=[];state.goals=[];state.events=[];
   save();
   renderWallets();renderTransactions();renderDebts();renderGoals();renderDashboard();
   toast("Todos tus datos han sido borrados","ok");
